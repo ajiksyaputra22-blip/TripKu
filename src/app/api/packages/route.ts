@@ -20,21 +20,24 @@ export async function GET(request: Request) {
     const includeBookings = searchParams.get("includeBookings") === "true";
 
     // REQ-3.1: Auto-deactivate packages past their bookingDeadline (or H-1 if not set)
+    // HANYA UNTUK OPEN TRIP. Private trip tidak pernah dinonaktifkan secara otomatis berdasarkan jadwal/batas waktu.
     const now = new Date();
     try {
-      // Packages with explicit bookingDeadline (deactivate if now has passed the deadline)
-      await prisma.package.updateMany({
+      // Packages with explicit bookingDeadline (deactivate if now has passed the deadline) - HANYA OPEN TRIP
+      await (prisma.package as any).updateMany({
         where: {
           status: "PUBLISHED",
+          tripType: { not: "PRIVATE" },
           bookingDeadline: { lte: now },
         },
         data: { status: "INACTIVE" },
       });
-      // Packages without bookingDeadline: use H-1 from departureDate
+      // Packages without bookingDeadline: use H-1 from departureDate - HANYA OPEN TRIP
       const cutoffDate = new Date(Date.now() + 1 * 24 * 60 * 60 * 1000);
-      await prisma.package.updateMany({
+      await (prisma.package as any).updateMany({
         where: {
           status: "PUBLISHED",
+          tripType: { not: "PRIVATE" },
           bookingDeadline: null,
           departureDate: { lte: cutoffDate },
         },

@@ -333,9 +333,6 @@ export default function TravelPaymentsPage() {
                       <Users className="w-4 h-4 text-emerald-600" />
                       <span>Data Lengkap Peserta / Rombongan ({modalPaxCount} Orang)</span>
                     </span>
-                    <span className="text-[10px] text-slate-500 font-medium">
-                      Sesuai Data Pemesanan
-                    </span>
                   </div>
 
                   <div className="space-y-2">
