@@ -38,16 +38,6 @@ function RoleGatewayContent() {
           </div>
         </div>
 
-        {/* Alerts for errors or pending verification */}
-        {redirectParam && redirectParam.startsWith("/packages") && (
-          <div className="max-w-lg mx-auto p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 shrink-0 text-emerald-600" />
-            <span>
-              Pilih <strong>CUSTOMER / WISATAWAN</strong> untuk memesan paket wisata pilihan Anda. Setelah mendaftar, Anda akan otomatis kembali ke paket tersebut.
-            </span>
-          </div>
-        )}
-
         {errorParam && (
           <div className="max-w-lg mx-auto p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2.5">
             <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />

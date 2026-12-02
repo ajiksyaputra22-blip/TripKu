@@ -12,6 +12,7 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@next/third-parties": "^16.4.6",
     "@prisma/client": "^6.4.1",
     "@supabase/supabase-js": "^2.117.2",
     "bcryptjs": "^3.0.2",
