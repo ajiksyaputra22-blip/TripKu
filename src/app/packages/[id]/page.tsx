@@ -2,6 +2,7 @@ import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { formatRupiah, formatDate, VERIFIED_BOOKING_STATUSES } from "@/lib/utils";
+import { completeFinishedTrips } from "@/lib/trip-completion";
 import { getSession } from "@/lib/auth";
 import {
   MapPin,
@@ -26,6 +27,8 @@ interface PageProps {
 
 export default async function PackageDetailPage({ params }: PageProps) {
   const { id } = await params;
+
+  await completeFinishedTrips();
 
   const pkgData = await prisma.package.findFirst({
     where: {

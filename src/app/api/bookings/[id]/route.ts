@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { isBookingExpired, checkAndCancelSingleBooking } from "@/lib/booking-expiration";
+import { completeFinishedTrips } from "@/lib/trip-completion";
 
 export async function GET(
   request: Request,
@@ -12,6 +13,8 @@ export async function GET(
     if (!session) {
       return NextResponse.json({ error: "Silakan login terlebih dahulu." }, { status: 401 });
     }
+
+    await completeFinishedTrips();
 
     const { id } = await params;
 

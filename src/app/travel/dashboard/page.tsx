@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { formatRupiah, formatDate, formatDateTime, getStatusBadge, formatWhatsAppUrl } from "@/lib/utils";
+import { formatRupiah, formatDate, formatDateTime, getStatusBadge, formatWhatsAppUrl, isTripDepartureReached } from "@/lib/utils";
 import {
   Briefcase,
   Users,
@@ -657,19 +657,31 @@ function TravelDashboardContent() {
                                     {/* Operational Action Buttons */}
                                     <div className="space-y-2 pt-2">
                                       {primaryTrip?.status === "SCHEDULED" && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleStartTrip(primaryTrip.id)}
-                                          disabled={startingTripId === primaryTrip.id}
-                                          className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-60"
-                                        >
-                                          {startingTripId === primaryTrip.id ? (
-                                            <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white" />
-                                          ) : (
-                                            <Play className="w-3.5 h-3.5 fill-current" />
-                                          )}
-                                          <span>Mulai Perjalanan Sekarang</span>
-                                        </button>
+                                        isTripDepartureReached(primaryTrip.scheduleDate) ? (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleStartTrip(primaryTrip.id)}
+                                            disabled={startingTripId === primaryTrip.id}
+                                            className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-60"
+                                          >
+                                            {startingTripId === primaryTrip.id ? (
+                                              <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white" />
+                                            ) : (
+                                              <Play className="w-3.5 h-3.5 fill-current" />
+                                            )}
+                                            <span>Mulai Perjalanan Sekarang</span>
+                                          </button>
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            disabled
+                                            className="w-full py-2 px-3 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-not-allowed opacity-75"
+                                            title={`Tombol Mulai Perjalanan hanya aktif pada hari keberangkatan (${formatDate(primaryTrip.scheduleDate)})`}
+                                          >
+                                            <Play className="w-3.5 h-3.5 text-slate-400" />
+                                            <span>Mulai Perjalanan (Belum Jadwalnya)</span>
+                                          </button>
+                                        )
                                       )}
 
                                       <div className="grid grid-cols-2 gap-2">

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { formatDate, isTripDepartureReached } from "@/lib/utils";
 
 // POST: Guide / Travel / Admin manages attendance (departure/return) for participants
 export async function POST(
@@ -23,32 +24,25 @@ export async function POST(
       return NextResponse.json({ error: "Data absensi tidak lengkap." }, { status: 400 });
     }
 
-    // Date guard: departure attendance only on the day itself (for GUIDE)
-    if (type === "DEPARTURE" && session.role === "GUIDE") {
-      const trip = await prisma.trip.findUnique({
-        where: { id: tripId },
-        select: { scheduleDate: true },
-      });
-      if (trip && trip.scheduleDate) {
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const tripDate = new Date(trip.scheduleDate);
-        const tripStart = new Date(tripDate.getFullYear(), tripDate.getMonth(), tripDate.getDate()).getTime();
-        if (todayStart < tripStart) {
-          return NextResponse.json(
-            { error: "Absen keberangkatan hanya dapat dilakukan pada hari jadwal keberangkatan." },
-            { status: 400 }
-          );
-        }
-      }
+    // Date guard: absensi hanya dapat diakses mulai pada hari keberangkatan (untuk GUIDE maupun TRAVEL)
+    const tripRecord = await prisma.trip.findUnique({
+      where: { id: tripId },
+      select: {
+        scheduleDate: true,
+        booking: { select: { customerId: true } },
+      },
+    });
+
+    if (session.role !== "ADMIN" && tripRecord?.scheduleDate && !isTripDepartureReached(tripRecord.scheduleDate)) {
+      return NextResponse.json(
+        {
+          error: `Absensi ${type === "DEPARTURE" ? "keberangkatan" : "kepulangan"} hanya dapat dilakukan mulai pada hari keberangkatan (${formatDate(tripRecord.scheduleDate)}).`,
+        },
+        { status: 400 }
+      );
     }
 
-    // Fetch the booking to get the booking owner's customerId
-    const trip = await prisma.trip.findUnique({
-      where: { id: tripId },
-      select: { booking: { select: { customerId: true } } },
-    });
-    const bookingCustomerId = trip?.booking?.customerId || session.userId;
+    const bookingCustomerId = tripRecord?.booking?.customerId || session.userId;
 
     // Upsert attendance records per participant (using participantName as unique key)
     const results = [];

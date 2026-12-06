@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { formatRupiah, formatDate, formatDateTime, getStatusBadge, formatWhatsAppUrl } from "@/lib/utils";
+import { formatRupiah, formatDate, formatDateTime, getStatusBadge, formatWhatsAppUrl, isTripDepartureReached } from "@/lib/utils";
 import {
   MapPin, Check, MessageSquare,
   X, AlertCircle, Clock,
@@ -49,21 +49,7 @@ export default function DriverDashboardPage() {
   };
 
   const isTripDay = (dateStr?: string | Date) => {
-    if (!dateStr) return true;
-    let tripDate: Date;
-    if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
-      const [y, m, d] = dateStr.trim().split("-").map(Number);
-      tripDate = new Date(y, m - 1, d);
-    } else {
-      tripDate = new Date(dateStr);
-    }
-    if (isNaN(tripDate.getTime())) return true;
-
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const tripStart = new Date(tripDate.getFullYear(), tripDate.getMonth(), tripDate.getDate()).getTime();
-
-    return todayStart >= tripStart;
+    return isTripDepartureReached(dateStr);
   };
 
   useEffect(() => { fetchAssignments(); }, []);

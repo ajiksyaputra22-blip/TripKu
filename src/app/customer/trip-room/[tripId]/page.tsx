@@ -355,8 +355,8 @@ export default function TripRoomPage() {
               </div>
 
               <div className="flex items-center gap-2 self-start sm:self-auto">
-                {/* REQ-6.4: Hanya Tour Guide yang berwenang mengupdate lokasi perjalanan */}
-                {(currentUser?.role === "GUIDE" || currentUser?.role === "ADMIN") && (
+                {/* REQ-6.4: Hanya Tour Guide yang berwenang mengupdate lokasi perjalanan saat trip belum selesai */}
+                {trip.status !== "COMPLETED" && (currentUser?.role === "GUIDE" || currentUser?.role === "ADMIN") && (
                   <button
                     type="button"
                     onClick={() => setCheckpointModal(true)}

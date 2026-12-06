@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { formatRupiah, formatDate, formatDateTime, getStatusBadge, formatWhatsAppUrl } from "@/lib/utils";
+import { formatRupiah, formatDate, formatDateTime, getStatusBadge, formatWhatsAppUrl, isTripDepartureReached } from "@/lib/utils";
 import {
   MapPin, MessageSquare,
   Clock, Check, Navigation, X, Users, UserCheck,
@@ -83,21 +83,7 @@ export default function GuideDashboardPage() {
   };
 
   const isTripDay = (dateStr?: string | Date) => {
-    if (!dateStr) return true;
-    let tripDate: Date;
-    if (typeof dateStr === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
-      const [y, m, d] = dateStr.trim().split("-").map(Number);
-      tripDate = new Date(y, m - 1, d);
-    } else {
-      tripDate = new Date(dateStr);
-    }
-    if (isNaN(tripDate.getTime())) return true;
-
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-    const tripStart = new Date(tripDate.getFullYear(), tripDate.getMonth(), tripDate.getDate()).getTime();
-
-    return todayStart >= tripStart;
+    return isTripDepartureReached(dateStr);
   };
 
   useEffect(() => { fetchAssignments(); }, []);
@@ -653,7 +639,16 @@ export default function GuideDashboardPage() {
                                           )}
 
                                           {/* Mulai Trip */}
-                                          {!isFeePaid ? (
+                                          {!isTripDay(a.trip.scheduleDate) ? (
+                                            <button
+                                              disabled
+                                              className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold flex items-center gap-1 cursor-not-allowed opacity-75"
+                                              title={`Mulai Trip hanya dapat diakses pada hari keberangkatan (${formatDate(a.trip.scheduleDate)})`}
+                                            >
+                                              <Clock className="w-3.5 h-3.5 text-slate-400" />
+                                              <span>Mulai Trip (Belum Jadwalnya)</span>
+                                            </button>
+                                          ) : !isFeePaid ? (
                                             <button
                                               disabled
                                               className="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold flex items-center gap-1 cursor-not-allowed"

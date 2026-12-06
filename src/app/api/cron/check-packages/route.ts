@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { completeFinishedTrips } from "@/lib/trip-completion";
 
 export async function GET() {
   try {
@@ -32,10 +33,14 @@ export async function GET() {
       },
     });
 
+    // 3. Selesaikan otomatis perjalanan & paket yang sudah melewati tanggal selesai
+    const completedTripsCount = await completeFinishedTrips();
+
     return NextResponse.json({
       success: true,
-      message: `Berhasil memeriksa dan menonaktifkan paket lewat batas waktu.`,
+      message: `Berhasil memeriksa paket lewat batas waktu dan menyelesaikan perjalanan selesai jadwal.`,
       deactivatedCount: resDeadline.count + resFallback.count,
+      completedTripsCount,
     });
   } catch (error) {
     console.error("Cron check packages error:", error);
@@ -44,4 +49,8 @@ export async function GET() {
       { status: 500 }
     );
   }
+}
+
+export async function POST() {
+  return GET();
 }

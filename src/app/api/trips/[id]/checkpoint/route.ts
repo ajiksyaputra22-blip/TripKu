@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { formatDate, isTripDepartureReached } from "@/lib/utils";
 
 export async function GET(
   request: Request,
@@ -89,17 +90,11 @@ export async function POST(
     }
 
     // Validasi: belum tanggalnya berangkat maka tidak bisa lapor titik
-    if (trip.scheduleDate && !isAdmin) {
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-      const tripDate = new Date(trip.scheduleDate);
-      const tripStart = new Date(tripDate.getFullYear(), tripDate.getMonth(), tripDate.getDate()).getTime();
-      if (todayStart < tripStart) {
-        return NextResponse.json(
-          { error: "Laporan titik lokasi hanya dapat dilakukan mulai pada tanggal jadwal keberangkatan." },
-          { status: 400 }
-        );
-      }
+    if (trip.scheduleDate && !isAdmin && !isTripDepartureReached(trip.scheduleDate)) {
+      return NextResponse.json(
+        { error: `Laporan titik lokasi hanya dapat dilakukan mulai pada tanggal jadwal keberangkatan (${formatDate(trip.scheduleDate)}).` },
+        { status: 400 }
+      );
     }
 
     // 1. Create checkpoint record

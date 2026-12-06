@@ -142,3 +142,54 @@ export function formatWhatsAppUrl(phone: string | null | undefined, text?: strin
   }
   return baseUrl;
 }
+
+/**
+ * Mengembalikan string tanggal YYYY-MM-DD dalam zona waktu Asia/Jakarta (WIB).
+ */
+export function getJakartaDateKey(dateInput: Date | string = new Date()): string {
+  if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.trim())) {
+    return dateInput.trim();
+  }
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
+}
+
+/**
+ * Cek apakah hari ini (WIB) sudah mencapai atau melewati tanggal keberangkatan.
+ */
+export function isTripDepartureReached(scheduleDate?: Date | string | null): boolean {
+  if (!scheduleDate) return true;
+  const tripKey = getJakartaDateKey(scheduleDate);
+  const todayKey = getJakartaDateKey(new Date());
+  if (!tripKey || !todayKey) return true;
+  return todayKey >= tripKey;
+}
+
+/**
+ * Menghitung tanggal terakhir perjalanan (YYYY-MM-DD) dari scheduleDate + (durationDays - 1).
+ */
+export function getTripEndDateKey(scheduleDate: Date | string, durationDays: number = 1): string {
+  const startKey = getJakartaDateKey(scheduleDate);
+  if (!startKey) return "";
+  const [y, m, d] = startKey.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + Math.max(1, durationDays) - 1);
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Cek apakah perjalanan telah melewati hari/tanggal selesai (setelah 23:59:59 WIB di hari terakhir).
+ */
+export function isTripPastEndDate(scheduleDate?: Date | string | null, durationDays: number = 1): boolean {
+  if (!scheduleDate) return false;
+  const endKey = getTripEndDateKey(scheduleDate, durationDays);
+  const todayKey = getJakartaDateKey(new Date());
+  if (!endKey || !todayKey) return false;
+  return todayKey > endKey;
+}

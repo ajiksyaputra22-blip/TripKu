@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { formatRupiah, formatDate, formatDateTime, getStatusBadge, formatWhatsAppUrl } from "@/lib/utils";
+import { formatRupiah, formatDate, formatDateTime, getStatusBadge, formatWhatsAppUrl, isTripDepartureReached } from "@/lib/utils";
 import {
   ArrowLeft,
   Users,
@@ -1034,30 +1034,35 @@ export default function TravelPackageDetailPage({ packageId: propPackageId, onBa
 
                     <div className="flex flex-wrap items-center gap-2">
                       {primaryTrip.status === "SCHEDULED" && (
-                        <button
-                          type="button"
-                          onClick={() => handleStartTrip(primaryTrip.id)}
-                          disabled={startingTripId === primaryTrip.id}
-                          className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-60"
-                        >
-                          {startingTripId === primaryTrip.id ? (
-                            <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white" />
-                          ) : (
-                            <Play className="w-3.5 h-3.5 fill-current" />
-                          )}
-                          <span>Mulai Perjalanan</span>
-                        </button>
+                        isTripDepartureReached(primaryTrip.scheduleDate) ? (
+                          <button
+                            type="button"
+                            onClick={() => handleStartTrip(primaryTrip.id)}
+                            disabled={startingTripId === primaryTrip.id}
+                            className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-60"
+                          >
+                            {startingTripId === primaryTrip.id ? (
+                              <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white" />
+                            ) : (
+                              <Play className="w-3.5 h-3.5 fill-current" />
+                            )}
+                            <span>Mulai Perjalanan</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-not-allowed select-none opacity-75"
+                            title={`Tombol Mulai Perjalanan hanya aktif pada hari keberangkatan (${formatDate(primaryTrip.scheduleDate)})`}
+                          >
+                            <Play className="w-3.5 h-3.5 text-slate-400" />
+                            <span>Mulai Perjalanan (Belum Jadwalnya)</span>
+                          </button>
+                        )
                       )}
 
                       {primaryTrip.status === "ONGOING" && (() => {
-                        const dateReached = (() => {
-                          if (!primaryTrip.scheduleDate) return true;
-                          const now = new Date();
-                          const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-                          const tripDate = new Date(primaryTrip.scheduleDate);
-                          const tripStart = new Date(tripDate.getFullYear(), tripDate.getMonth(), tripDate.getDate()).getTime();
-                          return todayStart >= tripStart;
-                        })();
+                        const dateReached = isTripDepartureReached(primaryTrip.scheduleDate);
 
                         const atLastStop = (() => {
                           let stops: string[] = [];

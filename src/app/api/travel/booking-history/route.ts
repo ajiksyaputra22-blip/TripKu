@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
+import { completeFinishedTrips } from "@/lib/trip-completion";
 
 export async function GET() {
   try {
@@ -8,6 +9,8 @@ export async function GET() {
     if (!session || (session.role !== "TRAVEL" && session.role !== "ADMIN")) {
       return NextResponse.json({ error: "Akses ditolak." }, { status: 403 });
     }
+
+    await completeFinishedTrips();
 
     // Dapatkan travelId
     let travelId = session.travelId;

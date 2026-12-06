@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { createNotification } from "@/lib/notifications";
 import { calculatePaymentDeadline, cancelExpiredBookings } from "@/lib/booking-expiration";
+import { completeFinishedTrips } from "@/lib/trip-completion";
 
 export async function GET(request: Request) {
   try {
@@ -13,6 +14,8 @@ export async function GET(request: Request) {
 
     // Jalankan pembatalan otomatis untuk pesanan yang telah melewati batas 45 menit
     await cancelExpiredBookings();
+    // Selesaikan otomatis perjalanan/paket yang telah melewati tanggal selesai
+    await completeFinishedTrips();
 
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");

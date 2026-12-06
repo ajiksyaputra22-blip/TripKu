@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { createNotification } from "@/lib/notifications";
+import { completeFinishedTrips } from "@/lib/trip-completion";
 
 export async function GET(
   request: Request,
@@ -12,6 +13,8 @@ export async function GET(
     if (!session) {
       return NextResponse.json({ error: "Silakan login." }, { status: 401 });
     }
+
+    await completeFinishedTrips();
 
     const { tripId } = await params;
 

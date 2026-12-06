@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { VERIFIED_BOOKING_STATUSES } from "@/lib/utils";
+import { completeFinishedTrips } from "@/lib/trip-completion";
 
 export async function GET(request: Request) {
   try {
@@ -46,6 +47,8 @@ export async function GET(request: Request) {
     } catch (e) {
       console.warn("Auto-deactivate expired packages warning:", e);
     }
+
+    await completeFinishedTrips();
 
     const whereClause: any = {};
 

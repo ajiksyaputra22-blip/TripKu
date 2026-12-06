@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { createNotification } from "@/lib/notifications";
+import { formatDate, isTripDepartureReached } from "@/lib/utils";
 
 export async function PATCH(
   request: Request,
@@ -59,6 +60,14 @@ export async function PATCH(
 
     // 1. STARTING THE TRIP (status: "ONGOING")
     if (status === "ONGOING") {
+      // Validasi hari keberangkatan: tombol Mulai Trip hanya aktif pada hari keberangkatan atau setelahnya
+      if (!isAdmin && trip.scheduleDate && !isTripDepartureReached(trip.scheduleDate)) {
+        return NextResponse.json(
+          { error: `Perjalanan hanya dapat dimulai pada hari keberangkatan (${formatDate(trip.scheduleDate)}).` },
+          { status: 400 }
+        );
+      }
+
       // Find current user's assignment if worker
       const userAssignment = trip.assignments.find((a) => a.workerId === session.userId && a.status === "ACCEPTED");
 
@@ -271,6 +280,14 @@ export async function PATCH(
       if (trip.bookingId) {
         await prisma.booking.update({
           where: { id: trip.bookingId },
+          data: { status: "COMPLETED" },
+        });
+      } else if (trip.packageId && trip.package?.tripType !== "PRIVATE") {
+        await prisma.booking.updateMany({
+          where: {
+            packageId: trip.packageId,
+            status: { in: ["CONFIRMED", "PAID", "DP_PAID", "NEEDS_PELUNASAN"] },
+          },
           data: { status: "COMPLETED" },
         });
       }

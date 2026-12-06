@@ -848,9 +848,6 @@ export default function TravelPackagesPage() {
           )
         ) : (
           <div className="p-16 text-center bg-white rounded-3xl border border-dashed border-slate-300 shadow-xs max-w-xl mx-auto space-y-4">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto shadow-inner">
-              <Plus className="w-8 h-8" />
-            </div>
             <div>
               <h3 className="text-base font-bold text-slate-900">Katalog Paket Wisata Masih Kosong</h3>
               <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto leading-relaxed">
